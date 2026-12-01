@@ -45,6 +45,138 @@
         </form>
       </div>
       <div class="card-footer text-left">
+
+        <p v-if="activities.length === 0">
+          No activities yet...
+        </p>
+
+        <div v-if="activities.length > 0">
+
+          <label>Select a date:</label>
+
+          <input
+              type="date"
+              class="form-control mb-3"
+              v-model="selectedDate"
+          />
+          <div v-if="selectedDate" class="row align-items-center my-4">
+
+            <!-- LEFT: CALORIE GAUGE -->
+            <div class="col-md-6 text-center">
+
+              <h5>Daily Calorie Goal</h5>
+
+              <svg viewBox="0 0 320 190"
+                   style="width: 100%; max-width: 400px;">
+
+                <!-- Background gauge -->
+                <path
+                    d="M 40 145 A 120 120 0 0 1 280 145"
+                    fill="none"
+                    stroke="#e0e0e0"
+                    stroke-width="22"
+                    stroke-linecap="round"
+                />
+
+                <!-- Progress gauge -->
+                <path
+                    d="M 40 145 A 120 120 0 0 1 280 145"
+                    fill="none"
+                    stroke="#75c96b"
+                    stroke-width="22"
+                    stroke-linecap="round"
+                    :stroke-dasharray="(Math.PI * 120 * gaugePercentage / 100) + ' ' + (Math.PI * 120)"
+                />
+
+                <!-- Needle -->
+                <line
+                    x1="160"
+                    y1="145"
+                    :x2="needleX"
+                    :y2="needleY"
+                    stroke="#222"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                />
+
+                <circle cx="160" cy="145" r="8" fill="#222"/>
+
+                <!-- Percentage -->
+                <text x="160" y="180"
+                      text-anchor="middle"
+                      font-size="22"
+                      font-weight="bold"
+                      fill="currentColor">
+                  {{ caloriePercentage.toFixed(1) }}%
+                </text>
+
+                <text x="35" y="165" font-size="11" fill="currentColor">0%</text>
+                <text x="160" y="18" font-size="11"
+                      text-anchor="middle" fill="currentColor">50%</text>
+                <text x="265" y="165" font-size="11" fill="currentColor">100%</text>
+
+              </svg>
+
+              <p>
+                <strong>{{ totalCalories }} kcal</strong>
+                consumed out of 2,000 kcal
+              </p>
+
+            </div>
+
+            <!-- RIGHT: DAILY STATISTICS -->
+            <div class="col-md-6">
+
+              <!-- Calories card -->
+              <div class="card bg-light mb-3">
+                <div class="card-body d-flex align-items-center">
+
+                  <i class="fas fa-fire fa-2x mr-3"
+                     style="color: #75c96b;"></i>
+
+                  <div>
+                    <h6 class="mb-1">Calories burned</h6>
+
+                    <h3 class="mb-0" style="color: #75c96b;">
+                      {{ totalCalories }} kcal
+                    </h3>
+
+                    <small class="text-muted">
+                      {{ caloriePercentage.toFixed(1) }}% of daily goal
+                    </small>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Activity duration card -->
+              <div class="card bg-light mb-3">
+                <div class="card-body d-flex align-items-center">
+
+                  <i class="fas fa-clock fa-2x mr-3"
+                     style="color: #4285d4;"></i>
+
+                  <div>
+                    <h6 class="mb-1">Activity duration</h6>
+
+                    <h3 class="mb-0" style="color: #4285d4;">
+                      {{ Math.floor(totalDuration / 60) }}h
+                      {{ totalDuration % 60 }}m
+                    </h3>
+
+                    <small class="text-muted">
+                      Total time spent exercising
+                    </small>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+      </div>
+      <div class="card-footer text-left">
         <p  v-if="activities.length === 0"> No activities yet...</p>
         <p  v-if="activities.length > 0"> Activities so far...</p>
         <ul>
@@ -113,6 +245,7 @@ app.component("user-profile", {
     user: null,
     noUserFound: false,
     activities: [],
+    selectedDate: "",
     formData: {
       description: "",
       duration: "",
@@ -136,6 +269,57 @@ app.component("user-profile", {
         .catch(error => {
           console.log("No activities added yet (this is ok): " + error)
         })
+  },
+  computed: {
+    filteredActivities: function () {
+
+      if (!this.selectedDate) {
+        return this.activities;
+      }
+
+      return this.activities.filter(activity => {
+
+        const date = new Date(activity.started);
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        const activityDate = `${year}-${month}-${day}`;
+
+        return activityDate === this.selectedDate;
+      });
+    },
+    totalCalories: function () {
+      return this.filteredActivities.reduce(
+          (total, activity) => total + Number(activity.calories),
+          0
+      );
+    },
+
+    caloriePercentage: function () {
+      return (this.totalCalories / 2000) * 100;
+    },
+
+    gaugePercentage: function () {
+      return Math.min(this.caloriePercentage, 100);
+    },
+    totalDuration: function () {
+      return this.filteredActivities.reduce(
+          (total, activity) => total + Number(activity.duration),
+          0
+      );
+    },
+
+    needleX: function () {
+      const angle = Math.PI - (this.gaugePercentage / 100) * Math.PI;
+      return 160 + 110 * Math.cos(angle);
+    },
+
+    needleY: function () {
+      const angle = Math.PI - (this.gaugePercentage / 100) * Math.PI;
+      return 145 - 110 * Math.sin(angle);
+    }
   },
   methods: {
     updateUser: function () {
