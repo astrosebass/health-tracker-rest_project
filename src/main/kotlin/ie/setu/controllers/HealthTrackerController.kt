@@ -173,6 +173,20 @@ object HealthTrackerController {
             ctx.status(404)
         }
     }
+    fun getActivitySuggestions(ctx: Context) {
+        val query = ctx.queryParam("query") ?: ""
+
+        if (query.isBlank()) {
+            ctx.json(emptyList<ie.setu.domain.ActivitySuggestion>())
+            ctx.status(200)
+            return
+        }
+
+        val suggestions = activityDAO.getActivitySuggestions(query)
+
+        ctx.json(suggestions)
+        ctx.status(200)
+    }
 
 }
 

@@ -45,6 +45,7 @@ class ServerConfig {
         config.routes.post("/api/activities", HealthTrackerController::addActivity)
         config.routes.get("/api/users/{user-id}/activities", HealthTrackerController::getActivitiesByUserId)
 
+        config.routes.get("/api/activities/suggestions",HealthTrackerController::getActivitySuggestions)
         config.routes.delete("/api/users/{user-id}/activities", HealthTrackerController::deleteActivitiesByUserId)
         config.routes.delete("/api/activities/{activities-id}", HealthTrackerController::deleteSpecificActivity)
         config.routes.patch("/api/activities/{activities-id}", HealthTrackerController::updateActivity)

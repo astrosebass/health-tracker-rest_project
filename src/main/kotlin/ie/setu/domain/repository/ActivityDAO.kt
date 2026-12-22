@@ -84,6 +84,78 @@ class ActivityDAO {
             }
         }
     }
+    fun getActivitySuggestions(query: String): List<ie.setu.domain.ActivitySuggestion> {
+        return transaction {
+            val activities = Activities
+                .selectAll()
+                .map { mapToActivity(it) }
+                .filter {
+                    it.description.contains(query, ignoreCase = true) &&
+                            it.duration > 0 &&
+                            it.calories > 0
+                }
+
+            activities
+                .groupBy { it.description.trim().lowercase() }
+                .mapNotNull { (_, records) ->
+
+                    // At least 5 records are required
+                    if (records.size < 5) {
+                        return@mapNotNull null
+                    }
+
+                    val values = records
+                        .map { it.calories.toDouble() / it.duration }
+                        .sorted()
+
+// Calculate the initial median
+                    val initialMedian = median(values)
+
+// Calculate the absolute deviations from the median
+                    val deviations = values.map {
+                        kotlin.math.abs(it - initialMedian)
+                    }
+
+// Calculate the Median Absolute Deviation (MAD)
+                    val mad = median(deviations)
+
+// Remove outliers
+                    val filteredValues = if (mad > 0.0) {
+                        val threshold = 3.5 * 1.4826 * mad
+
+                        values.filter {
+                            kotlin.math.abs(it - initialMedian) <= threshold
+                        }
+                    } else {
+                        values.filter {
+                            it == initialMedian
+                        }
+                    }
+
+                    // Calculate the final estimate
+                    if (filteredValues.isEmpty()) {
+                        return@mapNotNull null
+                    }
+
+                    val finalMedian = median(filteredValues)
+
+                    ie.setu.domain.ActivitySuggestion(
+                        description = records.first().description,
+                        caloriesPerMinute = finalMedian
+                    )
+                }
+        }
+    }
+    private fun median(values: List<Double>): Double {
+        val sorted = values.sorted()
+        val middle = sorted.size / 2
+
+        return if (sorted.size % 2 == 0) {
+            (sorted[middle - 1] + sorted[middle]) / 2.0
+        } else {
+            sorted[middle]
+        }
+    }
 
 
 

@@ -5,11 +5,14 @@ import ie.setu.domain.db.Users
 import org.jetbrains.exposed.sql.ResultRow
 import ie.setu.domain.Activity
 import ie.setu.domain.db.Activities
+import ie.setu.domain.Role
 
 fun mapToUser(it: ResultRow) = User(
     id = it[Users.id],
     name = it[Users.name],
-    email = it[Users.email]
+    email = it[Users.email],
+    passwordHash = it[Users.passwordHash],
+    role = Role.valueOf(it[Users.role])
 )
 
 fun mapToActivity(it: ResultRow) = Activity(

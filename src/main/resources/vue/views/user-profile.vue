@@ -194,11 +194,54 @@
       </div>
     <div class="card-body" :class="{ 'd-none': hideForm}">
       <form id ="addActivity">
-        <div class="input-group mb-3">
-          <div class="input-group-prepend">
-            <span class="input-group-text" id="input-activity-description">Description</span>
-          </div>
-          <input type="text" class="form-control" v-model="formData.description" name="description" placeholder="Description"/>
+        <div class="form-group">
+          <label>Activity</label>
+
+          <input
+              type="text"
+              class="form-control"
+              v-model="formData.description"
+              @input="searchActivities"
+              placeholder="Type an activity..."
+              autocomplete="off"
+          />
+
+          <ul
+              v-if="activitySuggestions.length > 0"
+              class="list-group"
+          >
+            <li
+                v-for="suggestion in activitySuggestions"
+                :key="suggestion.description"
+                class="list-group-item list-group-item-action"
+                @click="selectActivity(suggestion)"
+                style="cursor: pointer;"
+            >
+              {{ suggestion.description }}
+            </li>
+          </ul>
+        </div>
+        <div v-if="calorieSuggestion !== null" class="mt-3">
+          <p>
+            Estimated calories:
+            <strong>{{ calorieSuggestion.toFixed(1) }} kcal/min</strong>
+          </p>
+
+          <button
+              type="button"
+              class="btn btn-success"
+              @click="useCalorieSuggestion"
+          >
+            Use estimate
+          </button>
+
+          <button
+              type="button"
+              class="btn btn-secondary"
+              @click="rejectCalorieSuggestion"
+          >
+            Don't use
+          </button>
         </div>
         <div class="input-group mb-3">
           <div class="input-group-prepend">
@@ -254,6 +297,8 @@ app.component("user-profile", {
       time: ""
     },
     hideForm: true,
+    activitySuggestions: [],
+    calorieSuggestion: null,
   }),
   created: function () {
     const userId = this.$javalin.pathParams["user-id"];
@@ -386,6 +431,50 @@ app.component("user-profile", {
             console.log(error);
             alert("Error while adding activity");
           });
+    },
+    searchActivities: function () {
+      const query = this.formData.description.trim();
+
+      this.calorieSuggestion = null;
+
+      if (query.length === 0) {
+        this.activitySuggestions = [];
+        return;
+      }
+
+      axios.get(`/api/activities/suggestions?query=${encodeURIComponent(query)}`)
+          .then(response => {
+            this.activitySuggestions = response.data;
+          })
+          .catch(error => {
+            console.log("Error fetching activity suggestions", error);
+            this.activitySuggestions = [];
+          });
+    },
+
+    selectActivity: function (suggestion) {
+      this.formData.description = suggestion.description;
+      this.calorieSuggestion = suggestion.caloriesPerMinute;
+      this.activitySuggestions = [];
+    },
+
+    useCalorieSuggestion: function () {
+      const duration = Number(this.formData.duration);
+
+      if (!duration || duration <= 0) {
+        alert("Please enter the activity duration first.");
+        return;
+      }
+
+      this.formData.calories = Math.round(
+          this.calorieSuggestion * duration
+      );
+
+      this.calorieSuggestion = null;
+    },
+
+    rejectCalorieSuggestion: function () {
+      this.calorieSuggestion = null;
     }
   }
 });
