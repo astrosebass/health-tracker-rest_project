@@ -91,7 +91,7 @@ app.component('register-page', {
   },
 
   methods: {
-    handleRegister() {
+    async handleRegister() {
       this.errorMessage = '';
 
       if (this.password !== this.confirmPassword) {
@@ -99,8 +99,31 @@ app.component('register-page', {
         return;
       }
 
-      // Registration API will be connected in the next step.
-      console.log('Registration form submitted');
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: this.name,
+            email: this.email,
+            password: this.password
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          this.errorMessage = result.message || 'Registration failed.';
+          return;
+        }
+
+        window.location.href = '/';
+
+      } catch (error) {
+        this.errorMessage = 'Unable to connect to the server.';
+      }
     }
   }
 });

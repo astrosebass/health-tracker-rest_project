@@ -50,7 +50,7 @@ class ServerConfig {
         config.routes.delete("/api/activities/{activities-id}", HealthTrackerController::deleteSpecificActivity)
         config.routes.patch("/api/activities/{activities-id}", HealthTrackerController::updateActivity)
         config.routes.get("/api/activities/{activities-id}", HealthTrackerController::getActivityById)
-
+        config.routes.post("/api/auth/register", HealthTrackerController::registerUser)
         // The @routeComponent that we added in layout.html earlier will be replaced
         // by the String inside the VueComponent. This means a call to / will load
         // the layout and display our <home-page> component.

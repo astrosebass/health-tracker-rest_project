@@ -10,6 +10,9 @@ import ie.setu.domain.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 import org.joda.time.DateTime
+import ie.setu.domain.RegisterRequest
+import ie.setu.domain.Role
+import ie.setu.utils.PasswordUtils
 
 
 object HealthTrackerController {
@@ -186,6 +189,44 @@ object HealthTrackerController {
 
         ctx.json(suggestions)
         ctx.status(200)
+    }
+    fun registerUser(ctx: Context) {
+        val mapper = jacksonObjectMapper()
+        val request = mapper.readValue<RegisterRequest>(ctx.body())
+
+        val name = request.name.trim()
+        val email = request.email.trim().lowercase()
+        val password = request.password
+
+        if (name.isBlank() || email.isBlank() || password.isBlank()) {
+            ctx.status(400).json(mapOf("message" to "All fields are required"))
+            return
+        }
+
+        if (userDao.findByEmail(email) != null) {
+            ctx.status(409).json(mapOf("message" to "Email is already registered"))
+            return
+        }
+
+        val newUser = User(
+            id = 0,
+            name = name,
+            email = email,
+            passwordHash = PasswordUtils.hashPassword(password),
+            role = Role.USER
+        )
+
+        val userId = userDao.save(newUser)
+
+        if (userId != null) {
+            ctx.status(201).json(
+                mapOf("message" to "Account created successfully")
+            )
+        } else {
+            ctx.status(500).json(
+                mapOf("message" to "Could not create account")
+            )
+        }
     }
 
 }
