@@ -94,6 +94,10 @@
             Sign In
             <i class="fa-solid fa-arrow-right"></i>
           </button>
+          <p class="register-link">
+            Don't have an account?
+            <a href="/register">Create an account</a>
+          </p>
 
         </form>
 
