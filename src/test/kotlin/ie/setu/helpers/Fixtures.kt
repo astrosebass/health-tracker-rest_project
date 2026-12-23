@@ -1,6 +1,7 @@
 package ie.setu.helpers
 
 import ie.setu.domain.Activity
+import ie.setu.domain.Role
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
 import ie.setu.domain.repository.UserDAO
@@ -22,10 +23,10 @@ val updatedCalories = 945
 val updatedStarted = DateTime.parse("2020-06-11T05:59:27.258Z")
 
 val users = arrayListOf<User>(
-    User(name = "Alice Wonderland", email = "alice@wonderland.com", id = 1),
-    User(name = "Bob Cat", email = "bob@cat.ie", id = 2),
-    User(name = "Mary Contrary", email = "mary@contrary.com", id = 3),
-    User(name = "Carol Singer", email = "carol@singer.com", id = 4)
+    User(name = "Alice Wonderland", email = "alice@wonderland.com", id = 1, passwordHash = "1234", role = Role.USER),
+    User(name = "Bob Cat", email = "bob@cat.ie", id = 2, passwordHash = "1234", role = Role.USER),
+    User(name = "Mary Contrary", email = "mary@contrary.com", id = 3, passwordHash = "1234", role = Role.USER),
+    User(name = "Carol Singer", email = "carol@singer.com", id = 4, passwordHash = "1234", role = Role.USER)
 )
 
 val activities = arrayListOf<Activity>(
