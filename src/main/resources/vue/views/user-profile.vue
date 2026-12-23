@@ -176,15 +176,35 @@
 
           </div>
       </div>
-      <div class="card-footer text-left">
-        <p  v-if="activities.length === 0"> No activities yet...</p>
-        <p  v-if="activities.length > 0"> Activities so far...</p>
-        <ul>
-          <li v-for="activity in activities">
-            {{ activity.description }} for {{ activity.duration }} minutes
-          </li>
-        </ul>
-      </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Time</th>
+              <th>Date</th>
+              <th>Calories</th>
+              <th>Duration</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr v-for="activity in activities" :key="activity.id">
+              <td>{{ activity.description }}</td>
+              <td>{{ activity.started.split('T')[1].substring(0, 5) }}</td>
+              <td>{{ activity.started.split('T')[0] }}</td>
+              <td>{{ activity.calories }} kcal</td>
+              <td>{{ activity.duration }} min</td>
+            </tr>
+
+            <tr v-if="activities.length === 0">
+              <td colspan="5" class="text-center text-muted">
+                No activities recorded yet.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
       <div class="col text-end">
         <button rel="tooltip" title="Add"
                 class="btn btn-info btn-simple btn-link"
@@ -285,7 +305,11 @@
 app.component("user-profile", {
   template: "#user-profile",
   data: () => ({
-    user: null,
+    user:  {
+      id: null,
+      name: '',
+      email: ''
+    },
     noUserFound: false,
     activities: [],
     selectedDate: "",
@@ -300,20 +324,22 @@ app.component("user-profile", {
     activitySuggestions: [],
     calorieSuggestion: null,
   }),
-  created: function () {
-    const userId = this.$javalin.pathParams["user-id"];
-    const url = `/api/users/${userId}`
-    axios.get(url)
-        .then(res => this.user = res.data)
-        .catch(error => {
-          console.log("No user found for id passed in the path parameter: " + error)
-          this.noUserFound = true
-        })
-    axios.get(url + `/activities`)
-        .then(res => this.activities = res.data)
-        .catch(error => {
-          console.log("No activities added yet (this is ok): " + error)
-        })
+  created: async function () {
+    try {
+      const response = await axios.get('/api/users/me');
+
+      this.user = response.data;
+
+      const activitiesResponse = await axios.get(
+          `/api/users/${this.user.id}/activities`
+      );
+
+      this.activities = activitiesResponse.data;
+
+    } catch (error) {
+      console.error("Error loading user profile:", error);
+      this.noUserFound = true;
+    }
   },
   computed: {
     filteredActivities: function () {
@@ -368,7 +394,7 @@ app.component("user-profile", {
   },
   methods: {
     updateUser: function () {
-      const userId = this.$javalin.pathParams["user-id"];
+      const userId = this.user.id;
       const url = `/api/users/${userId}`
       axios.patch(url,
           {
@@ -384,7 +410,7 @@ app.component("user-profile", {
     },
     deleteUser: function () {
       if (confirm("Do you really want to delete?")) {
-        const userId = this.$javalin.pathParams["user-id"];
+        const userId = this.user.id;
         const url = `/api/users/${userId}`
         axios.delete(url)
             .then(response => {
@@ -399,7 +425,7 @@ app.component("user-profile", {
     },
     addActivity: function () {
 
-      const userId = this.$javalin.pathParams["user-id"];
+      const userId = this.user.id;
       const url = `/api/activities`;
 
       const started = new Date(
@@ -475,7 +501,7 @@ app.component("user-profile", {
 
     rejectCalorieSuggestion: function () {
       this.calorieSuggestion = null;
-    }
+    },
   }
 });
 </script>

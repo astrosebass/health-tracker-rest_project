@@ -2,6 +2,7 @@
   <div class="app-layout">
     <div class="container">
       <!-- Start of navbar -->
+      <div v-if="userRole === 'ADMINISTRATOR'">
       <nav class="navbar navbar-expand-lg navbar-light">
         <a class="navbar-brand" href="/">Home</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -21,6 +22,7 @@
           </ul>
         </div>
       </nav>
+      </div>
       <!--End of nav bar-->
       <!--Start of main content area-->
       <div class="content mt-3">

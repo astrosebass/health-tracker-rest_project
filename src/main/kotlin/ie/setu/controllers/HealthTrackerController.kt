@@ -99,17 +99,17 @@ object HealthTrackerController {
     }
 
     fun getActivitiesByUserId(ctx: Context) {
-        if (userDao.findById(ctx.pathParam("user-id").toInt()) != null) {
-            val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
-            if (activities.isNotEmpty()) {
-                ctx.json(activities)
-                ctx.status(200)
-            }
-            else{
-                ctx.status(404)
-            }
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+
+        if (user == null) {
+            ctx.status(404)
+            return
         }
-        else ctx.status(404)
+
+        val activities = activityDAO.findByUserId(userId)
+
+        ctx.status(200).json(activities)
     }
 
     fun addActivity(ctx: Context) {
@@ -227,6 +227,80 @@ object HealthTrackerController {
                 mapOf("message" to "Could not create account")
             )
         }
+    }
+    fun loginUser(ctx: Context) {
+        val mapper = jacksonObjectMapper()
+        val request = mapper.readValue<Map<String, String>>(ctx.body())
+
+        val email = request["email"]?.trim()?.lowercase() ?: ""
+        val password = request["password"] ?: ""
+
+        if (email.isBlank() || password.isBlank()) {
+            ctx.status(400).json(
+                mapOf("message" to "Email and password are required")
+            )
+            return
+        }
+
+        val user = userDao.findByEmail(email)
+
+        if (user == null || !PasswordUtils.checkPassword(password, user.passwordHash)) {
+            ctx.status(401).json(
+                mapOf("message" to "Invalid email or password")
+            )
+            return
+        }
+
+        ctx.sessionAttribute("userId", user.id)
+        ctx.sessionAttribute("userRole", user.role.name)
+
+        val redirectUrl = when (user.role) {
+            Role.ADMINISTRATOR -> "/admin"
+            Role.USER -> "/users/me"
+        }
+
+        ctx.json(mapOf("redirectUrl" to redirectUrl))
+    }
+    fun isLoggedIn(ctx: Context): Boolean {
+        return ctx.sessionAttribute<Int>("userId") != null
+    }
+
+    fun isAdmin(ctx: Context): Boolean {
+        return ctx.sessionAttribute<String>("userRole") == Role.ADMINISTRATOR.name
+    }
+    fun logoutUser(ctx: Context) {
+        ctx.req().getSession(false)?.invalidate()
+        ctx.status(200).json(
+            mapOf("message" to "Logged out successfully")
+        )
+    }
+    fun getLoggedInUser(ctx: Context) {
+        val userId = ctx.sessionAttribute<Int>("userId")
+
+        if (userId == null) {
+            ctx.status(401).json(
+                mapOf("message" to "You must be logged in")
+            )
+            return
+        }
+
+        val user = userDao.findById(userId)
+
+        if (user == null) {
+            ctx.status(404).json(
+                mapOf("message" to "User not found")
+            )
+            return
+        }
+
+        ctx.json(
+            mapOf(
+                "id" to user.id,
+                "name" to user.name,
+                "email" to user.email,
+                "role" to user.role.name
+            )
+        )
     }
 
 }

@@ -128,8 +128,31 @@ app.component('home-page', {
   },
 
   methods: {
-    handleLogin() {
-      console.log('Login submitted:', this.email);
+    async handleLogin() {
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: this.email,
+            password: this.password
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alert(result.message || 'Login failed.');
+          return;
+        }
+
+        window.location.href = result.redirectUrl;
+
+      } catch (error) {
+        alert('Unable to connect to the server.');
+      }
     }
   }
 });
