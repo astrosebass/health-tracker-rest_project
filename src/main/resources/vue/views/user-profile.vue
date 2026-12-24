@@ -176,15 +176,35 @@
 
           </div>
       </div>
-      <div class="card-footer text-left">
-        <p  v-if="activities.length === 0"> No activities yet...</p>
-        <p  v-if="activities.length > 0"> Activities so far...</p>
-        <ul>
-          <li v-for="activity in activities">
-            {{ activity.description }} for {{ activity.duration }} minutes
-          </li>
-        </ul>
-      </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Time</th>
+              <th>Date</th>
+              <th>Calories</th>
+              <th>Duration</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr v-for="activity in activities" :key="activity.id">
+              <td>{{ activity.description }}</td>
+              <td>{{ activity.started.split('T')[1].substring(0, 5) }}</td>
+              <td>{{ activity.started.split('T')[0] }}</td>
+              <td>{{ activity.calories }} kcal</td>
+              <td>{{ activity.duration }} min</td>
+            </tr>
+
+            <tr v-if="activities.length === 0">
+              <td colspan="5" class="text-center text-muted">
+                No activities recorded yet.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
       <div class="col text-end">
         <button rel="tooltip" title="Add"
                 class="btn btn-info btn-simple btn-link"
@@ -194,11 +214,54 @@
       </div>
     <div class="card-body" :class="{ 'd-none': hideForm}">
       <form id ="addActivity">
-        <div class="input-group mb-3">
-          <div class="input-group-prepend">
-            <span class="input-group-text" id="input-activity-description">Description</span>
-          </div>
-          <input type="text" class="form-control" v-model="formData.description" name="description" placeholder="Description"/>
+        <div class="form-group">
+          <label>Activity</label>
+
+          <input
+              type="text"
+              class="form-control"
+              v-model="formData.description"
+              @input="searchActivities"
+              placeholder="Type an activity..."
+              autocomplete="off"
+          />
+
+          <ul
+              v-if="activitySuggestions.length > 0"
+              class="list-group"
+          >
+            <li
+                v-for="suggestion in activitySuggestions"
+                :key="suggestion.description"
+                class="list-group-item list-group-item-action"
+                @click="selectActivity(suggestion)"
+                style="cursor: pointer;"
+            >
+              {{ suggestion.description }}
+            </li>
+          </ul>
+        </div>
+        <div v-if="calorieSuggestion !== null" class="mt-3">
+          <p>
+            Estimated calories:
+            <strong>{{ calorieSuggestion.toFixed(1) }} kcal/min</strong>
+          </p>
+
+          <button
+              type="button"
+              class="btn btn-success"
+              @click="useCalorieSuggestion"
+          >
+            Use estimate
+          </button>
+
+          <button
+              type="button"
+              class="btn btn-secondary"
+              @click="rejectCalorieSuggestion"
+          >
+            Don't use
+          </button>
         </div>
         <div class="input-group mb-3">
           <div class="input-group-prepend">
@@ -242,7 +305,11 @@
 app.component("user-profile", {
   template: "#user-profile",
   data: () => ({
-    user: null,
+    user:  {
+      id: null,
+      name: '',
+      email: ''
+    },
     noUserFound: false,
     activities: [],
     selectedDate: "",
@@ -254,21 +321,27 @@ app.component("user-profile", {
       time: ""
     },
     hideForm: true,
+    activitySuggestions: [],
+    calorieSuggestion: null,
   }),
-  created: function () {
-    const userId = this.$javalin.pathParams["user-id"];
-    const url = `/api/users/${userId}`
-    axios.get(url)
-        .then(res => this.user = res.data)
-        .catch(error => {
-          console.log("No user found for id passed in the path parameter: " + error)
-          this.noUserFound = true
-        })
-    axios.get(url + `/activities`)
-        .then(res => this.activities = res.data)
-        .catch(error => {
-          console.log("No activities added yet (this is ok): " + error)
-        })
+  created: async function () {
+    try {
+      const userId = window.location.pathname.split('/').pop();
+
+      const response = await axios.get(`/api/users/${userId}`);
+
+      this.user = response.data;
+
+      const activitiesResponse = await axios.get(
+          `/api/users/${userId}/activities`
+      );
+
+      this.activities = activitiesResponse.data;
+
+    } catch (error) {
+      console.error("Error loading user profile:", error);
+      this.noUserFound = true;
+    }
   },
   computed: {
     filteredActivities: function () {
@@ -323,7 +396,7 @@ app.component("user-profile", {
   },
   methods: {
     updateUser: function () {
-      const userId = this.$javalin.pathParams["user-id"];
+      const userId = this.user.id;
       const url = `/api/users/${userId}`
       axios.patch(url,
           {
@@ -339,7 +412,7 @@ app.component("user-profile", {
     },
     deleteUser: function () {
       if (confirm("Do you really want to delete?")) {
-        const userId = this.$javalin.pathParams["user-id"];
+        const userId = this.user.id;
         const url = `/api/users/${userId}`
         axios.delete(url)
             .then(response => {
@@ -354,7 +427,7 @@ app.component("user-profile", {
     },
     addActivity: function () {
 
-      const userId = this.$javalin.pathParams["user-id"];
+      const userId = this.user.id;
       const url = `/api/activities`;
 
       const started = new Date(
@@ -386,7 +459,51 @@ app.component("user-profile", {
             console.log(error);
             alert("Error while adding activity");
           });
-    }
+    },
+    searchActivities: function () {
+      const query = this.formData.description.trim();
+
+      this.calorieSuggestion = null;
+
+      if (query.length === 0) {
+        this.activitySuggestions = [];
+        return;
+      }
+
+      axios.get(`/api/activities/suggestions?query=${encodeURIComponent(query)}`)
+          .then(response => {
+            this.activitySuggestions = response.data;
+          })
+          .catch(error => {
+            console.log("Error fetching activity suggestions", error);
+            this.activitySuggestions = [];
+          });
+    },
+
+    selectActivity: function (suggestion) {
+      this.formData.description = suggestion.description;
+      this.calorieSuggestion = suggestion.caloriesPerMinute;
+      this.activitySuggestions = [];
+    },
+
+    useCalorieSuggestion: function () {
+      const duration = Number(this.formData.duration);
+
+      if (!duration || duration <= 0) {
+        alert("Please enter the activity duration first.");
+        return;
+      }
+
+      this.formData.calories = Math.round(
+          this.calorieSuggestion * duration
+      );
+
+      this.calorieSuggestion = null;
+    },
+
+    rejectCalorieSuggestion: function () {
+      this.calorieSuggestion = null;
+    },
   }
 });
 </script>

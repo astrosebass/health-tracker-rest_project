@@ -35,6 +35,7 @@ class ServerConfig {
 
     private fun registerRoutes(config: JavalinConfig) {
         config.routes.get("/api/users", HealthTrackerController::getAllUsers)
+        config.routes.get("/api/users/me", HealthTrackerController::getLoggedInUser)
         config.routes.get("/api/users/{user-id}", HealthTrackerController::getUserByUserId)
         config.routes.get("/api/users/email/{user-email}", HealthTrackerController::getUserByEmail)
         config.routes.post("/api/users", HealthTrackerController::addUser)
@@ -45,20 +46,26 @@ class ServerConfig {
         config.routes.post("/api/activities", HealthTrackerController::addActivity)
         config.routes.get("/api/users/{user-id}/activities", HealthTrackerController::getActivitiesByUserId)
 
+        config.routes.get("/api/activities/suggestions",HealthTrackerController::getActivitySuggestions)
         config.routes.delete("/api/users/{user-id}/activities", HealthTrackerController::deleteActivitiesByUserId)
         config.routes.delete("/api/activities/{activities-id}", HealthTrackerController::deleteSpecificActivity)
         config.routes.patch("/api/activities/{activities-id}", HealthTrackerController::updateActivity)
         config.routes.get("/api/activities/{activities-id}", HealthTrackerController::getActivityById)
-
+        config.routes.post("/api/auth/register", HealthTrackerController::registerUser)
+        config.routes.post("/api/auth/login", HealthTrackerController::loginUser)
+        config.routes.post("/api/auth/logout", HealthTrackerController::logoutUser)
         // The @routeComponent that we added in layout.html earlier will be replaced
         // by the String inside the VueComponent. This means a call to / will load
         // the layout and display our <home-page> component.
         config.routes.get("/", VueComponent("<home-page></home-page>"))
+        config.routes.get("/admin",VueComponent("<administrator-overview></administrator-overview>"))
+
 
         config.routes.get("/users", VueComponent("<user-overview></user-overview>"))
         config.routes.get("/users/{user-id}", VueComponent("<user-profile></user-profile>"))
         config.routes.get("/users/{user-id}/activities", VueComponent("<user-activity-overview></user-activity-overview>"))
         config.routes.get("/activities", VueComponent("<activity-overview></activity-overview>"))
+        config.routes.get("/register", VueComponent("<register-page></register-page>"))
 
     }
     private fun getRemoteAssignedPort(): Int {

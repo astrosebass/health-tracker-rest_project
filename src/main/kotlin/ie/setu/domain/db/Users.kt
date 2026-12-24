@@ -9,6 +9,8 @@ object Users : Table("users") {
     val id = integer("id").autoIncrement()
     val name = varchar("name", 100)
     val email = varchar("email", 255)
+    val passwordHash = varchar("password_hash", 255)
+    val role = varchar("role", 20)
 
     override val primaryKey = PrimaryKey(id, name = "PK_Users_Id")
 }

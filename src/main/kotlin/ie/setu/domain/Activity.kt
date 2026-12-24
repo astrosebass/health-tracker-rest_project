@@ -8,3 +8,8 @@ data class Activity (var id: Int,
                      var calories: Int,
                      var started: DateTime,
                      var userId: Int)
+
+data class ActivitySuggestion(
+    val description: String,
+    val caloriesPerMinute: Double
+)
