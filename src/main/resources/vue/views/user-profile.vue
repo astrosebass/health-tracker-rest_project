@@ -326,12 +326,14 @@ app.component("user-profile", {
   }),
   created: async function () {
     try {
-      const response = await axios.get('/api/users/me');
+      const userId = window.location.pathname.split('/').pop();
+
+      const response = await axios.get(`/api/users/${userId}`);
 
       this.user = response.data;
 
       const activitiesResponse = await axios.get(
-          `/api/users/${this.user.id}/activities`
+          `/api/users/${userId}/activities`
       );
 
       this.activities = activitiesResponse.data;

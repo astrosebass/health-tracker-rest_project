@@ -58,6 +58,7 @@ class ServerConfig {
         // by the String inside the VueComponent. This means a call to / will load
         // the layout and display our <home-page> component.
         config.routes.get("/", VueComponent("<home-page></home-page>"))
+        config.routes.get("/admin",VueComponent("<administrator-overview></administrator-overview>"))
 
 
         config.routes.get("/users", VueComponent("<user-overview></user-overview>"))

@@ -36,7 +36,23 @@
 </template>
 
 <script>
-app.component("app-layout", {template: "#app-layout"});
+app.component("app-layout", {
+  template: "#app-layout",
+  data() {
+    return {
+      userRole: null
+    };
+  },
+  created() {
+    axios.get("/api/users/me")
+        .then(response => {
+          this.userRole = response.data.role;
+        })
+        .catch(() => {
+          this.userRole = null;
+        });
+  }
+});
 </script>
 
 <style>

@@ -25,20 +25,22 @@
 </template>
 
 <script>
-app.component('home-page',
-    {
-      template: "#home-page",
-      data: () => ({
-        users: [],
-        activities: []
-      }),
-      created() {
-        axios.get("/api/users")
-            .then(res => this.users = res.data)
-            .catch(() => alert("Error while fetching users"));
-        axios.get("/api/activities")
-            .then(res => this.activities = res.data)
-            .catch(() => alert("Error while fetching activities"));
-      }
-    });
+app.component('administrator-overview', {
+  template: "#administrator-overview",
+
+  data: () => ({
+    users: [],
+    activities: []
+  }),
+
+  created() {
+    axios.get("/api/users")
+        .then(res => this.users = res.data)
+        .catch(() => alert("Error while fetching users"));
+
+    axios.get("/api/activities")
+        .then(res => this.activities = res.data)
+        .catch(() => alert("Error while fetching activities"));
+  }
+});
 </script>
