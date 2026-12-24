@@ -6,7 +6,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
-import org.postgresql.util.PSQLException
+import java.nio.file.Files
+import java.nio.file.Paths
 
 class DbConfig {
 
@@ -16,48 +17,62 @@ class DbConfig {
     fun getDbConnection(): Database {
 
         val rawHost = System.getenv("POSTGRESQL_HOST") ?: "localhost"
-        val PGHOST = rawHost.substringAfterLast("://")
-        val PGPORT = System.getenv("POSTGRESQL_SERVICE_PORT") ?: "5432"
-        val PGDATABASE = System.getenv("POSTGRESQL_DATABASE") ?: ""
-        val PGUSER = System.getenv("POSTGRESQL_USER") ?: "sa"
-        val PGPASSWORD = System.getenv("POSTGRESQL_PASSWORD") ?: ""
+        val pgHost = rawHost.substringAfterLast("://")
+        val pgPort = System.getenv("POSTGRESQL_SERVICE_PORT") ?: "5432"
+        val pgDatabase = System.getenv("POSTGRESQL_DATABASE") ?: ""
+        val pgUser = System.getenv("POSTGRESQL_USER") ?: "sa"
+        val pgPassword = System.getenv("POSTGRESQL_PASSWORD") ?: ""
 
         try {
-            logger.info { "Starting DB Connection...PGHOST: $PGHOST" }
 
-            if (PGHOST == "localhost"){
-                logger.info { "Using local h2 instance for development." }
+            if (pgHost == "localhost") {
+
+                // Local development: persistent H2 database
+                logger.info { "Using local persistent H2 instance for development." }
+
+                Files.createDirectories(Paths.get("./data"))
+
                 dbConfig = Database.connect(
-                    url = "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
+                    url = "jdbc:h2:file:./data/healthtracker;DB_CLOSE_ON_EXIT=FALSE",
                     driver = "org.h2.Driver",
-                    user = PGUSER,
-                    password = PGPASSWORD
+                    user = "sa",
+                    password = ""
                 )
-                transaction {
-                    SchemaUtils.create(Users)
-                    SchemaUtils.create(Activities)
-                }
+
             } else {
+
+                // OpenShift: PostgreSQL database
                 logger.info { "Using remote PostgreSQL instance." }
-                // JDBC connection string format
-                val dbUrl = "jdbc:postgresql://$rawHost:$PGPORT/$PGDATABASE"
+
+                val dbUrl = "jdbc:postgresql://$pgHost:$pgPort/$pgDatabase"
 
                 dbConfig = Database.connect(
                     url = dbUrl,
                     driver = "org.postgresql.Driver",
-                    user = PGUSER,
-                    password = PGPASSWORD
+                    user = pgUser,
+                    password = pgPassword
                 )
             }
 
+            // Create tables if they don't already exist
             transaction {
-                exec("SELECT 1;") // Forces a real connection to test validity
+                SchemaUtils.create(Users)
+                SchemaUtils.create(Activities)
+                exec("SELECT 1;")
             }
-            logger.info { "DB Connected Successfully to $PGDATABASE at $rawHost:$PGPORT" }
 
-        } catch (e: PSQLException) {
+            // Create default accounts only in local development
+            if (pgHost == "localhost") {
+                DatabaseSeeder.seed()
+            }
+
+            logger.info {
+                "DB Connected Successfully to $pgDatabase at $pgHost:$pgPort"
+            }
+
+        } catch (e: Exception) {
             logger.error(e) { "Error in DB Connection: ${e.message}" }
-            logger.info { "Env vars used: host=$PGHOST, port=$PGPORT, user=$PGUSER, db=$PGDATABASE" }
+            throw e
         }
 
         return dbConfig
