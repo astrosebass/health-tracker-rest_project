@@ -42,6 +42,12 @@
             </div>
             <input type="email" class="form-control" v-model="user.email" name="email" placeholder="Email"/>
           </div>
+          <div class="input-group mb-3">
+            <div class="input-group-prepend">
+              <span class="input-group-text" id="input-user-target">Target(kcal)</span>
+            </div>
+            <input type="number" class="form-control" v-model.number="user.caloriesTarget" min="Target(kcal)" placeholder="Target(kcal)"/>
+          </div>
         </form>
       </div>
       <div class="card-footer text-left">
@@ -119,7 +125,7 @@
 
               <p>
                 <strong>{{ totalCalories }} kcal</strong>
-                consumed out of 2,000 kcal
+                consumed out of {{ user.caloriesTarget.toLocaleString() }} kcal
               </p>
 
             </div>
@@ -373,7 +379,8 @@ app.component("user-profile", {
     },
 
     caloriePercentage: function () {
-      return (this.totalCalories / 2000) * 100;
+      const target = Number(this.user.caloriesTarget) || 2000;
+      return (this.totalCalories / target) * 100;
     },
 
     gaugePercentage: function () {
@@ -403,7 +410,8 @@ app.component("user-profile", {
 
       axios.patch(url, {
         name: this.user.name,
-        email: this.user.email
+        email: this.user.email,
+        caloriesTarget: this.user.caloriesTarget
       })
           .then(() => {
             alert("User updated!");

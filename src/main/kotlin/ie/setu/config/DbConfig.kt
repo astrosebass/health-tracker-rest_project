@@ -57,6 +57,7 @@ class DbConfig {
             // Create tables if they don't already exist
             transaction {
                 SchemaUtils.create(Users)
+                exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS calories_target INT DEFAULT 2000")
                 SchemaUtils.create(Activities)
                 exec("SELECT 1;")
             }
