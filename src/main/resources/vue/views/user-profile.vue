@@ -28,7 +28,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text" id="input-user-id">User ID</span>
             </div>
-            <input type="number" class="form-control" v-model="user.id" name="id" readonly placeholder="Id"/>
+            <input type="text" class="form-control" :value="user.id" readonly>
           </div>
           <div class="input-group mb-3">
             <div class="input-group-prepend">
@@ -326,14 +326,16 @@ app.component("user-profile", {
   }),
   created: async function () {
     try {
-      const userId = window.location.pathname.split('/').pop();
+      const pathSegment = window.location.pathname.split('/').pop();
 
-      const response = await axios.get(`/api/users/${userId}`);
+      const userResponse = pathSegment === 'me'
+          ? await axios.get('/api/users/me')
+          : await axios.get(`/api/users/${pathSegment}`);
 
-      this.user = response.data;
+      this.user = userResponse.data;
 
       const activitiesResponse = await axios.get(
-          `/api/users/${userId}/activities`
+          `/api/users/${this.user.id}/activities`
       );
 
       this.activities = activitiesResponse.data;
@@ -397,18 +399,19 @@ app.component("user-profile", {
   methods: {
     updateUser: function () {
       const userId = this.user.id;
-      const url = `/api/users/${userId}`
-      axios.patch(url,
-          {
-            name: this.user.name,
-            email: this.user.email
+      const url = `/api/users/${userId}`;
+
+      axios.patch(url, {
+        name: this.user.name,
+        email: this.user.email
+      })
+          .then(() => {
+            alert("User updated!");
           })
-          .then(response =>
-              this.user.push(response.data))
           .catch(error => {
-            console.log(error)
-          })
-      alert("User updated!")
+            console.error("Error updating user:", error);
+            alert("Error while updating user.");
+          });
     },
     deleteUser: function () {
       if (confirm("Do you really want to delete?")) {
@@ -418,7 +421,7 @@ app.component("user-profile", {
             .then(response => {
               alert("User deleted")
               //display the /users endpoint
-              window.location.href = '/users';
+              window.location.href = '/';
             })
             .catch(function (error) {
               console.log(error)
