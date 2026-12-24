@@ -87,7 +87,8 @@ object HealthTrackerController {
 
         val updatedUser = existingUser.copy(
             name = updates["name"] ?: existingUser.name,
-            email = updates["email"] ?: existingUser.email
+            email = updates["email"] ?: existingUser.email,
+            caloriesTarget = updates["caloriesTarget"]?.toIntOrNull()?: existingUser.caloriesTarget
         )
 
         if (userDao.update(userId, updatedUser) != 0) {
@@ -312,7 +313,8 @@ object HealthTrackerController {
                 "id" to user.id,
                 "name" to user.name,
                 "email" to user.email,
-                "role" to user.role.name
+                "role" to user.role.name,
+                "caloriesTarget" to user.caloriesTarget
             )
         )
     }

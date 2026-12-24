@@ -35,6 +35,7 @@ class UserDAO {
                 it[email] = user.email
                 it[passwordHash] = user.passwordHash
                 it[role] = user.role.name
+                it[caloriesTarget] = user.caloriesTarget
             } get Users.id
         }
     }
@@ -60,6 +61,7 @@ class UserDAO {
                 it[email] = user.email
                 it[passwordHash] = user.passwordHash
                 it[role] = user.role.name
+                it[caloriesTarget] = user.caloriesTarget
             }
         }
     }
