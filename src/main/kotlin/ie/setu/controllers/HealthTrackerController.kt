@@ -75,12 +75,26 @@ object HealthTrackerController {
 
     fun updateUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
-        val mapper = jacksonObjectMapper()
-        val userUpdates = mapper.readValue<User>(ctx.body())
-        if (userDao.update(userId, userUpdates) != 0)
-            ctx.status(204)
-        else
+        val existingUser = userDao.findById(userId)
+
+        if (existingUser == null) {
             ctx.status(404)
+            return
+        }
+
+        val mapper = jacksonObjectMapper()
+        val updates = mapper.readValue<Map<String, String>>(ctx.body())
+
+        val updatedUser = existingUser.copy(
+            name = updates["name"] ?: existingUser.name,
+            email = updates["email"] ?: existingUser.email
+        )
+
+        if (userDao.update(userId, updatedUser) != 0) {
+            ctx.status(204)
+        } else {
+            ctx.status(404)
+        }
     }
 
     //--------------------------------------------------------------

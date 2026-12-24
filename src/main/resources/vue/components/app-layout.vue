@@ -2,27 +2,34 @@
   <div class="app-layout">
     <div class="container">
       <!-- Start of navbar -->
-      <div v-if="userRole === 'ADMINISTRATOR'">
       <nav class="navbar navbar-expand-lg navbar-light">
-        <a class="navbar-brand" href="/">Home</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <div class="collapse navbar-collapse show" id="navbarSupportedContent">
+
           <ul class="navbar-nav me-auto">
-            <li class="nav-item active">
-              <a class="nav-link" href="/users">Users</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/activities">Activities</a>
-            </li>
+
+            <template v-if="userRole === 'ADMINISTRATOR'">
+              <li class="nav-item">
+                <a class="navbar-brand" href="/admin">Home</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/users">Users</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/activities">Activities</a>
+              </li>
+            </template>
+
           </ul>
+
+          <button class="btn btn-outline-danger" @click="logout">
+            Logout
+          </button>
+
         </div>
       </nav>
-      </div>
       <!--End of nav bar-->
       <!--Start of main content area-->
       <div class="content mt-3">
@@ -51,7 +58,20 @@ app.component("app-layout", {
         .catch(() => {
           this.userRole = null;
         });
+  },
+  methods: {
+    logout() {
+      axios.post("/api/auth/logout")
+          .then(() => {
+            window.location.href = "/";
+          })
+          .catch(error => {
+            console.error("Error logging out:", error);
+            alert("Error while logging out.");
+          });
+    }
   }
+
 });
 </script>
 
