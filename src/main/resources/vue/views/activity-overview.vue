@@ -3,29 +3,31 @@
     <div class="container mt-4">
       <h3>Registered Activities</h3>
 
-      <table class="table table-striped table-bordered">
-        <thead>
-        <tr>
-          <th @click="sortBy('id')" role="button">
-            ID <i :class="sortIcon('id')"></i>
-          </th>
-          <th @click="sortBy('description')" role="button">
-            Description <i :class="sortIcon('description')"></i>
-          </th>
-          <th @click="sortBy('duration')" role="button">
-            Duration (minutes) <i :class="sortIcon('duration')"></i>
-          </th>
-          <th @click="sortBy('calories')" role="button">
-            Calories <i :class="sortIcon('calories')"></i>
-          </th>
-          <th @click="sortBy('started')" role="button">
-            Started <i :class="sortIcon('started')"></i>
-          </th>
-          <th @click="sortBy('userId')" role="button">
-            User ID <i :class="sortIcon('userId')"></i>
-          </th>
-        </tr>
-        </thead>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th @click="sortBy('id')" role="button">
+              ID <i :class="sortIcon('id')"></i>
+            </th>
+            <th @click="sortBy('description')" role="button">
+              Description <i :class="sortIcon('description')"></i>
+            </th>
+            <th @click="sortBy('duration')" role="button">
+              Duration (minutes) <i :class="sortIcon('duration')"></i>
+            </th>
+            <th @click="sortBy('calories')" role="button">
+              Calories <i :class="sortIcon('calories')"></i>
+            </th>
+            <th @click="sortBy('started')" role="button">
+              Started <i :class="sortIcon('started')"></i>
+            </th>
+            <th @click="sortBy('userId')" role="button">
+              User ID <i :class="sortIcon('userId')"></i>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+          </thead>
 
         <tbody>
         <tr v-for="activity in sortedActivities" :key="activity.id">
@@ -35,6 +37,14 @@
           <td>{{ activity.calories }}</td>
           <td>{{ activity.started }}</td>
           <td>{{ activity.userId }}</td>
+          <td class="text-end">
+            <button
+                class="btn btn-info btn-simple btn-link"
+                title="Delete Activity"
+                @click="deleteActivity(activity)">
+              <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+          </td>
         </tr>
 
         <tr v-if="sortedActivities.length === 0">
@@ -44,6 +54,7 @@
         </tr>
         </tbody>
       </table>
+      </div>
 
     </div>
   </app-layout>
@@ -108,6 +119,20 @@ app.component("activity-overview", {
       axios.get("/api/activities")
           .then(res => this.activities = res.data)
           .catch(() => alert("Error while fetching activities"));
+    },
+    deleteActivity: function (activity) {
+      if (confirm("Are you sure you want to delete this activity?")) {
+        axios.delete(`/api/activities/${activity.id}`)
+            .then(() => {
+              this.activities = this.activities.filter(
+                  item => item.id !== activity.id
+              );
+            })
+            .catch(error => {
+              console.error("Error deleting activity:", error);
+              alert("Error while deleting activity.");
+            });
+      }
     }
   }
 });
