@@ -77,7 +77,7 @@
         </thead>
 
         <tbody>
-        <tr v-for="user in sortedUsers" :key="user.id">
+        <tr v-for="user in paginatedUsers" :key="user.id">
           <td>{{ user.id }}</td>
           <td>
             <a :href="`/users/${user.id}`">{{ user.name }}</a>
@@ -107,6 +107,27 @@
         </tr>
         </tbody>
       </table>
+      <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <button
+            class="btn btn-outline-primary"
+            @click="previousPage"
+            :disabled="currentPage === 1">
+          Previous
+        </button>
+
+        <span>
+        Page {{ currentPage }} of {{ totalPages }}
+    </span>
+
+        <button
+            class="btn btn-outline-primary"
+            @click="nextPage"
+            :disabled="currentPage === totalPages">
+          Next
+        </button>
+
+      </div>
     </div>
   </app-layout>
 </template>
@@ -124,6 +145,8 @@ app.component("user-overview", {
     hideForm :true,
     sortKey: 'id',
     sortDirection: 'asc',
+    currentPage: 1,
+    pageSize: 25
   }),
   created() {
     this.fetchUsers();
@@ -150,8 +173,24 @@ app.component("user-overview", {
             ? comparison
             : -comparison;
       });
+    },
+    paginatedUsers() {
+      const start = (this.currentPage - 1) * this.pageSize;
+
+      return this.sortedUsers.slice(
+          start,
+          start + this.pageSize
+      );
+    },
+
+    totalPages() {
+      return Math.max(
+          1,
+          Math.ceil(this.sortedUsers.length / this.pageSize)
+      );
     }
   },
+
   methods: {
     fetchUsers: function () {
       axios.get("/api/users")
@@ -213,6 +252,17 @@ app.component("user-overview", {
           ? 'fas fa-sort-up'
           : 'fas fa-sort-down';
     },
+    previousPage() {
+      if (this.currentPage > 1) {
+        this.currentPage--;
+      }
+    },
+
+    nextPage() {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage++;
+      }
+    }
   }
 });
 </script>

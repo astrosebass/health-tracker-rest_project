@@ -56,7 +56,7 @@ class DbConfig {
 
             // Create tables if they don't already exist
             transaction {
-                SchemaUtils.create(Users)
+                SchemaUtils.create(Users, Activities)
 
                 exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS calories_target INT DEFAULT 2000")
 
@@ -66,9 +66,10 @@ class DbConfig {
             """.trimIndent())
             }
 
-            // Create default accounts only in local development
+            // Create default accounts and temporary test data in local development
             if (pgHost == "localhost") {
                 DatabaseSeeder.seed()
+                TestDataSeeder.seed()
             }
 
             logger.info {
