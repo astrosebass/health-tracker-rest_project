@@ -29,28 +29,84 @@
             </div>
             <input type="email" class="form-control" v-model="formData.email" name="email" placeholder="Email"/>
           </div>
+          <div class="input-group mb-3">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Password</span>
+            </div>
+            <input
+                type="password"
+                class="form-control"
+                v-model="formData.password"
+                placeholder="Password"
+                required
+            />
+          </div>
+          <div class="input-group mb-3">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Role</span>
+            </div>
+            <select class="form-select" v-model="formData.role">
+              <option value="USER">USER</option>
+              <option value="ADMINISTRATOR">ADMINISTRATOR</option>
+            </select>
+          </div>
         </form>
         <button rel="tooltip" title="Update" class="btn btn-info btn-simple btn-link" @click="addUser()">Add User</button>
       </div>
     </div>
-    <div class="list-group list-group-flush">
-      <div class="list-group-item d-flex align-items-start"
-           v-for="(user,index) in users" v-bind:key="index">
-        <div class="mr-auto p-2">
-          <span><a :href="`/users/${user.id}`"> {{ user.name }} ({{ user.email }})</a></span>
-        </div>
-        <div class="p2">
-          <a :href="`/users/${user.id}`">
-            <button rel="tooltip" title="Update" class="btn btn-info btn-simple btn-link">
-              <i class="fa fa-pencil" aria-hidden="true"></i>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th @click="sortBy('id')" role="button">
+            ID <i :class="sortIcon('id')"></i>
+          </th>
+          <th @click="sortBy('name')" role="button">
+            Name <i :class="sortIcon('name')"></i>
+          </th>
+
+          <th @click="sortBy('email')" role="button">
+            Email <i :class="sortIcon('email')"></i>
+          </th>
+
+          <th @click="sortBy('role')" role="button">
+            Role <i :class="sortIcon('role')"></i>
+          </th>
+          <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr v-for="user in sortedUsers" :key="user.id">
+          <td>{{ user.id }}</td>
+          <td>
+            <a :href="`/users/${user.id}`">{{ user.name }}</a>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td class="text-end">
+            <a :href="`/users/${user.id}`"
+               class="btn btn-info btn-simple btn-link"
+               title="Edit">
+              <i class="fa fa-pencil"></i>
+            </a>
+
+            <button
+                class="btn btn-info btn-simple btn-link"
+                title="Delete"
+                @click="deleteUser(user)">
+              <i class="fas fa-trash"></i>
             </button>
-          </a>
-          <button rel="tooltip" title="Delete" class="btn btn-info btn-simple btn-link"
-                  @click="deleteUser(user, index)">
-            <i class="fas fa-trash" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
+          </td>
+        </tr>
+
+        <tr v-if="sortedUsers.length === 0">
+          <td colspan="5" class="text-center text-muted">
+            No users found.
+          </td>
+        </tr>
+        </tbody>
+      </table>
     </div>
   </app-layout>
 </template>
@@ -59,11 +115,42 @@ app.component("user-overview", {
   template: "#user-overview",
   data: () => ({
     users: [],
-    formData: [],
+    formData: {
+      name: '',
+      email: '',
+      password: '',
+      role: 'USER'
+    },
     hideForm :true,
+    sortKey: 'id',
+    sortDirection: 'asc',
   }),
   created() {
     this.fetchUsers();
+  },
+  computed: {
+    sortedUsers() {
+      return [...this.users].sort((a, b) => {
+        const valueA = a[this.sortKey];
+        const valueB = b[this.sortKey];
+
+        let comparison;
+
+        if (this.sortKey === 'id') {
+          comparison = Number(valueA) - Number(valueB);
+        } else {
+          comparison = String(valueA ?? '').localeCompare(
+              String(valueB ?? ''),
+              undefined,
+              { sensitivity: 'base' }
+          );
+        }
+
+        return this.sortDirection === 'asc'
+            ? comparison
+            : -comparison;
+      });
+    }
   },
   methods: {
     fetchUsers: function () {
@@ -71,35 +158,61 @@ app.component("user-overview", {
           .then(res => this.users = res.data)
           .catch(() => alert("Error while fetching users"));
     },
-    deleteUser: function (user, index) {
-      if (confirm('Are you sure you want to delete this user? This action cannot be undone.', 'Warning')) {
-        //user confirmed delete
-        const userId = user.id;
-        const url = `/api/users/${userId}`;
-        axios.delete(url)
-            .then(response =>
-                //delete from the local state so Vue will reload list automatically
-                this.users.splice(index, 1).push(response.data))
-            .catch(function (error) {
-              console.log(error)
+    deleteUser: function (user) {
+      if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        axios.delete(`/api/users/${user.id}`)
+            .then(() => {
+              this.users = this.users.filter(
+                  item => item.id !== user.id
+              );
+            })
+            .catch(error => {
+              console.error("Error deleting user:", error);
+              alert("Error while deleting user.");
             });
       }
     },
-    addUser: function (){
-      const url = `/api/users`;
-      axios.post(url,
-          {
-            name: this.formData.name,
-            email: this.formData.email
-          })
-          .then(response => {
-            this.users.push(response.data)
-            this.hideForm= true;
+    addUser: function () {
+      axios.post("/api/users", {
+        name: this.formData.name,
+        email: this.formData.email,
+        password: this.formData.password,
+        role: this.formData.role
+      })
+          .then(() => {
+            this.fetchUsers();
+            this.formData = {
+              name: '',
+              email: '',
+              password: '',
+              role: 'USER'
+            };
+            this.hideForm = true;
           })
           .catch(error => {
-            console.log(error)
-          })
-    }
+            console.error("Error creating user:", error);
+            alert("Error while creating user.");
+          });
+    },
+    sortBy(key) {
+      if (this.sortKey === key) {
+        this.sortDirection =
+            this.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.sortKey = key;
+        this.sortDirection = 'asc';
+      }
+    },
+
+    sortIcon(key) {
+      if (this.sortKey !== key) {
+        return 'fas fa-sort text-muted';
+      }
+
+      return this.sortDirection === 'asc'
+          ? 'fas fa-sort-up'
+          : 'fas fa-sort-down';
+    },
   }
 });
 </script>

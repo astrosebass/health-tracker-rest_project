@@ -191,6 +191,7 @@
               <th>Date</th>
               <th>Calories</th>
               <th>Duration</th>
+              <th></th>
             </tr>
             </thead>
 
@@ -201,10 +202,19 @@
               <td>{{ activity.started.split('T')[0] }}</td>
               <td>{{ activity.calories }} kcal</td>
               <td>{{ activity.duration }} min</td>
+              <td class="text-end">
+                <button
+                    rel="tooltip"
+                    title="Delete Activity"
+                    class="btn btn-info btn-simple btn-link"
+                    @click="deleteActivity(activity)">
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </td>
             </tr>
 
             <tr v-if="activities.length === 0">
-              <td colspan="5" class="text-center text-muted">
+              <td colspan="6" class="text-center text-muted">
                 No activities recorded yet.
               </td>
             </tr>
@@ -318,7 +328,7 @@ app.component("user-profile", {
     },
     noUserFound: false,
     activities: [],
-    selectedDate: "",
+    selectedDate: new Date().toLocaleDateString('en-CA'),
     formData: {
       description: "",
       duration: "",
@@ -329,6 +339,7 @@ app.component("user-profile", {
     hideForm: true,
     activitySuggestions: [],
     calorieSuggestion: null,
+
   }),
   created: async function () {
     try {
@@ -514,6 +525,20 @@ app.component("user-profile", {
 
     rejectCalorieSuggestion: function () {
       this.calorieSuggestion = null;
+    },
+    deleteActivity: function (activity) {
+      if (confirm("Do you really want to delete this activity?")) {
+        axios.delete(`/api/activities/${activity.id}`)
+            .then(() => {
+              this.activities = this.activities.filter(
+                  item => item.id !== activity.id
+              );
+            })
+            .catch(error => {
+              console.error("Error deleting activity:", error);
+              alert("Error while deleting activity.");
+            });
+      }
     },
   }
 });
