@@ -13,7 +13,8 @@ fun mapToUser(it: ResultRow) = User(
     email = it[Users.email],
     passwordHash = it[Users.passwordHash],
     role = Role.valueOf(it[Users.role]),
-    caloriesTarget = it[Users.caloriesTarget]
+    caloriesTarget = it[Users.caloriesTarget],
+    createdAt = it[Users.createdAt]
 )
 
 fun mapToActivity(it: ResultRow) = Activity(

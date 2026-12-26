@@ -36,6 +36,7 @@ class UserDAO {
                 it[passwordHash] = user.passwordHash
                 it[role] = user.role.name
                 it[caloriesTarget] = user.caloriesTarget
+                it[createdAt] = user.createdAt
             } get Users.id
         }
     }

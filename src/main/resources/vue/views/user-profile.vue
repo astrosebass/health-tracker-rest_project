@@ -32,6 +32,12 @@
           </div>
           <div class="input-group mb-3">
             <div class="input-group-prepend">
+              <span class="input-group-text" id="input-user-created-at">Created At</span>
+            </div>
+            <input type="text" class="form-control" :value="user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-GB') : ''" readonly>
+          </div>
+          <div class="input-group mb-3">
+            <div class="input-group-prepend">
               <span class="input-group-text" id="input-user-name">Name</span>
             </div>
             <input type="text" class="form-control" v-model="user.name" name="name" placeholder="Name"/>
