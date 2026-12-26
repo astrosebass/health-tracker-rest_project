@@ -43,13 +43,55 @@ object HealthTrackerController {
     }
 
     fun addUser(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-        val user = mapper.readValue<User>(ctx.body())
-        val userId = userDao.save(user)
-        if (userId != null) {
-            user.id = userId
-            ctx.json(user)
-            ctx.status(201)
+        try {
+            val mapper = jacksonObjectMapper()
+            val request = mapper.readValue<Map<String, String>>(ctx.body())
+
+            val name = request["name"]?.trim()
+            val email = request["email"]?.trim()
+            val password = request["password"]
+            val role = request["role"]?.let { Role.valueOf(it) }
+
+            if (name.isNullOrBlank() ||
+                email.isNullOrBlank() ||
+                password.isNullOrBlank() ||
+                role == null
+            ) {
+                ctx.status(400).json(mapOf("error" to "All fields are required."))
+                return
+            }
+
+            if (userDao.findByEmail(email) != null) {
+                ctx.status(409).json(mapOf("error" to "Email already registered."))
+                return
+            }
+
+            val user = User(
+                id = 0,
+                name = name,
+                email = email,
+                passwordHash = PasswordUtils.hashPassword(password),
+                role = role,
+                caloriesTarget = 2000
+            )
+
+            val userId = userDao.save(user)
+
+            if (userId != null) {
+                user.id = userId
+                ctx.status(201).json(
+                    mapOf(
+                        "id" to user.id,
+                        "name" to user.name,
+                        "email" to user.email,
+                        "role" to user.role.name
+                    )
+                )
+            } else {
+                ctx.status(500)
+            }
+        } catch (e: Exception) {
+            ctx.status(400).json(mapOf("error" to "Invalid user data."))
         }
     }
 
