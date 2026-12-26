@@ -6,17 +6,29 @@
       <table class="table table-striped table-bordered">
         <thead>
         <tr>
-          <th>ID</th>
-          <th>Description</th>
-          <th>Duration (minutes)</th>
-          <th>Calories</th>
-          <th>Started</th>
-          <th>User ID</th>
+          <th @click="sortBy('id')" role="button">
+            ID <i :class="sortIcon('id')"></i>
+          </th>
+          <th @click="sortBy('description')" role="button">
+            Description <i :class="sortIcon('description')"></i>
+          </th>
+          <th @click="sortBy('duration')" role="button">
+            Duration (minutes) <i :class="sortIcon('duration')"></i>
+          </th>
+          <th @click="sortBy('calories')" role="button">
+            Calories <i :class="sortIcon('calories')"></i>
+          </th>
+          <th @click="sortBy('started')" role="button">
+            Started <i :class="sortIcon('started')"></i>
+          </th>
+          <th @click="sortBy('userId')" role="button">
+            User ID <i :class="sortIcon('userId')"></i>
+          </th>
         </tr>
         </thead>
 
         <tbody>
-        <tr v-for="activity in activities" :key="activity.id">
+        <tr v-for="activity in sortedActivities" :key="activity.id">
           <td>{{ activity.id }}</td>
           <td>{{ activity.description }}</td>
           <td>{{ activity.duration }}</td>
@@ -24,10 +36,15 @@
           <td>{{ activity.started }}</td>
           <td>{{ activity.userId }}</td>
         </tr>
+
+        <tr v-if="sortedActivities.length === 0">
+          <td colspan="6" class="text-center text-muted">
+            No activities found.
+          </td>
+        </tr>
         </tbody>
       </table>
 
-      <p v-if="activities.length === 0">No activities found.</p>
     </div>
   </app-layout>
 </template>
@@ -37,11 +54,56 @@ app.component("activity-overview", {
   template: "#activity-overview",
   data: () => ({
     activities: [],
+    sortKey: 'id',
+    sortDirection: 'asc'
   }),
   created() {
     this.fetchActivities();
   },
+  computed: {
+    sortedActivities() {
+      return [...this.activities].sort((a, b) => {
+        const valueA = a[this.sortKey];
+        const valueB = b[this.sortKey];
+
+        let comparison;
+
+        if (['id', 'duration', 'calories', 'userId'].includes(this.sortKey)) {
+          comparison = Number(valueA) - Number(valueB);
+        } else {
+          comparison = String(valueA ?? '').localeCompare(
+              String(valueB ?? ''),
+              undefined,
+              { sensitivity: 'base' }
+          );
+        }
+
+        return this.sortDirection === 'asc'
+            ? comparison
+            : -comparison;
+      });
+    }
+  },
   methods: {
+    sortBy(key) {
+      if (this.sortKey === key) {
+        this.sortDirection =
+            this.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.sortKey = key;
+        this.sortDirection = 'asc';
+      }
+    },
+
+    sortIcon(key) {
+      if (this.sortKey !== key) {
+        return 'fas fa-sort text-muted';
+      }
+
+      return this.sortDirection === 'asc'
+          ? 'fas fa-sort-up'
+          : 'fas fa-sort-down';
+    },
     fetchActivities: function () {
       axios.get("/api/activities")
           .then(res => this.activities = res.data)
