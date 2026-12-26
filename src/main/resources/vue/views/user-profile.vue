@@ -186,17 +186,27 @@
           <table class="table table-hover align-middle">
             <thead>
             <tr>
-              <th>Activity</th>
-              <th>Time</th>
-              <th>Date</th>
-              <th>Calories</th>
-              <th>Duration</th>
+              <th @click="sortBy('description')" role="button">
+                Activity <i :class="sortIcon('description')"></i>
+              </th>
+              <th @click="sortBy('time')" role="button">
+                Time <i :class="sortIcon('time')"></i>
+              </th>
+              <th @click="sortBy('date')" role="button">
+                Date <i :class="sortIcon('date')"></i>
+              </th>
+              <th @click="sortBy('calories')" role="button">
+                Calories <i :class="sortIcon('calories')"></i>
+              </th>
+              <th @click="sortBy('duration')" role="button">
+                Duration <i :class="sortIcon('duration')"></i>
+              </th>
               <th></th>
             </tr>
             </thead>
 
             <tbody>
-            <tr v-for="activity in activities" :key="activity.id">
+            <tr v-for="activity in sortedActivities" :key="activity.id">
               <td>{{ activity.description }}</td>
               <td>{{ activity.started.split('T')[1].substring(0, 5) }}</td>
               <td>{{ activity.started.split('T')[0] }}</td>
@@ -324,8 +334,12 @@ app.component("user-profile", {
     user:  {
       id: null,
       name: '',
-      email: ''
+      email: '',
+      sortKey: 'date',
+      sortDirection: 'desc'
     },
+    sortKey: 'date',
+    sortDirection: 'desc',
     noUserFound: false,
     activities: [],
     selectedDate: new Date().toLocaleDateString('en-CA'),
@@ -412,8 +426,41 @@ app.component("user-profile", {
     needleY: function () {
       const angle = Math.PI - (this.gaugePercentage / 100) * Math.PI;
       return 145 - 110 * Math.sin(angle);
+    },
+    sortedActivities() {
+      return [...this.activities].sort((a, b) => {
+        let valueA;
+        let valueB;
+        let comparison;
+
+        if (this.sortKey === 'date') {
+          valueA = new Date(a.started).getTime();
+          valueB = new Date(b.started).getTime();
+          comparison = valueA - valueB;
+
+        } else if (this.sortKey === 'time') {
+          valueA = a.started.split('T')[1];
+          valueB = b.started.split('T')[1];
+          comparison = valueA.localeCompare(valueB);
+
+        } else if (['calories', 'duration'].includes(this.sortKey)) {
+          comparison = Number(a[this.sortKey]) - Number(b[this.sortKey]);
+
+        } else {
+          comparison = String(a[this.sortKey] ?? '').localeCompare(
+              String(b[this.sortKey] ?? ''),
+              undefined,
+              { sensitivity: 'base' }
+          );
+        }
+
+        return this.sortDirection === 'asc'
+            ? comparison
+            : -comparison;
+      });
     }
   },
+
   methods: {
     updateUser: function () {
       const userId = this.user.id;
@@ -539,6 +586,25 @@ app.component("user-profile", {
               alert("Error while deleting activity.");
             });
       }
+    },
+    sortBy(key) {
+      if (this.sortKey === key) {
+        this.sortDirection =
+            this.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.sortKey = key;
+        this.sortDirection = 'asc';
+      }
+    },
+
+    sortIcon(key) {
+      if (this.sortKey !== key) {
+        return 'fas fa-sort text-muted';
+      }
+
+      return this.sortDirection === 'asc'
+          ? 'fas fa-sort-up'
+          : 'fas fa-sort-down';
     },
   }
 });
