@@ -356,7 +356,8 @@ object HealthTrackerController {
                 "name" to user.name,
                 "email" to user.email,
                 "role" to user.role.name,
-                "caloriesTarget" to user.caloriesTarget
+                "caloriesTarget" to user.caloriesTarget,
+                "createdAt" to user.createdAt
             )
         )
     }
