@@ -30,7 +30,7 @@
           </thead>
 
         <tbody>
-        <tr v-for="activity in sortedActivities" :key="activity.id">
+        <tr v-for="activity in paginatedActivities" :key="activity.id">
           <td>{{ activity.id }}</td>
           <td>{{ activity.description }}</td>
           <td>{{ activity.duration }}</td>
@@ -54,6 +54,27 @@
         </tr>
         </tbody>
       </table>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+          <button
+              class="btn btn-outline-primary"
+              @click="previousPage"
+              :disabled="currentPage === 1">
+            Previous
+          </button>
+
+          <span>
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+
+          <button
+              class="btn btn-outline-primary"
+              @click="nextPage"
+              :disabled="currentPage === totalPages">
+            Next
+          </button>
+
+        </div>
       </div>
 
     </div>
@@ -66,7 +87,9 @@ app.component("activity-overview", {
   data: () => ({
     activities: [],
     sortKey: 'id',
-    sortDirection: 'asc'
+    sortDirection: 'asc',
+    currentPage: 1,
+    pageSize: 25
   }),
   created() {
     this.fetchActivities();
@@ -93,6 +116,18 @@ app.component("activity-overview", {
             ? comparison
             : -comparison;
       });
+    },
+    paginatedActivities() {
+      const start = (this.currentPage - 1) * this.pageSize;
+
+      return this.sortedActivities.slice(
+          start,
+          start + this.pageSize
+      );
+    },
+
+    totalPages() {
+      return Math.ceil(this.sortedActivities.length / this.pageSize);
     }
   },
   methods: {
@@ -132,6 +167,17 @@ app.component("activity-overview", {
               console.error("Error deleting activity:", error);
               alert("Error while deleting activity.");
             });
+      }
+    },
+    previousPage() {
+      if (this.currentPage > 1) {
+        this.currentPage--;
+      }
+    },
+
+    nextPage() {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage++;
       }
     }
   }
