@@ -73,6 +73,9 @@ class DbConfig {
             """.trimIndent())
             }
 
+            // Create master administrator in both environments
+            DatabaseSeeder.seedMasterAdministrator()
+
             // Create default accounts only in local development
             if (pgHost == "localhost") {
                 DatabaseSeeder.seed()
