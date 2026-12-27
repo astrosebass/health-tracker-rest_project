@@ -10,6 +10,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.joda.time.DateTime
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import ie.setu.domain.db.DatabaseProvider
 
 object TestDataSeeder {
 
@@ -45,7 +46,7 @@ object TestDataSeeder {
 
         val random = Random.Default
 
-        transaction {
+        transaction(DatabaseProvider.database) {
             val existingTestUsers = Users
                 .selectAll()
                 .where {
