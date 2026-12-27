@@ -73,11 +73,13 @@ class DbConfig {
             """.trimIndent())
             }
 
-            // Create default accounts and temporary test data in local development
+            // Create default accounts only in local development
             if (pgHost == "localhost") {
                 DatabaseSeeder.seed()
-                TestDataSeeder.seed()
             }
+
+            // Generate test data in both development and demo environments
+            TestDataSeeder.seed()
 
             logger.info {
                 "DB Connected Successfully to $pgDatabase at $pgHost:$pgPort"
