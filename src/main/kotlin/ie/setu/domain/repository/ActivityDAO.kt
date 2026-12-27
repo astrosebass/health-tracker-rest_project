@@ -157,6 +157,28 @@ class ActivityDAO {
         }
     }
 
+    fun getActivitiesCreatedByDate(period: String): List<ie.setu.domain.StatisticsPoint> {
+        return transaction {
+            Activities
+                .select(Activities.started)
+                .map {
+                    val date = it[Activities.started]
+
+                    when (period.lowercase()) {
+                        "weekly" -> date.withDayOfWeek(1).toString("yyyy-MM-dd")
+                        "monthly" -> date.toString("yyyy-MM")
+                        else -> date.toString("yyyy-MM-dd")
+                    }
+                }
+                .groupingBy { it }
+                .eachCount()
+                .map { (date, count) ->
+                    ie.setu.domain.StatisticsPoint(date, count)
+                }
+                .sortedBy { it.date }
+        }
+    }
+
 
 
 }

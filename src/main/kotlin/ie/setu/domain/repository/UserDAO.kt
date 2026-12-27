@@ -8,6 +8,7 @@ import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
+import org.jetbrains.exposed.sql.select
 
 
 class UserDAO {
@@ -64,6 +65,27 @@ class UserDAO {
                 it[role] = user.role.name
                 it[caloriesTarget] = user.caloriesTarget
             }
+        }
+    }
+    fun getUsersCreatedByDate(period: String): List<ie.setu.domain.StatisticsPoint> {
+        return transaction {
+            Users
+                .select(Users.createdAt)
+                .map {
+                    val date = it[Users.createdAt]
+
+                    when (period.lowercase()) {
+                        "weekly" -> date.withDayOfWeek(1).toString("yyyy-MM-dd")
+                        "monthly" -> date.toString("yyyy-MM")
+                        else -> date.toString("yyyy-MM-dd")
+                    }
+                }
+                .groupingBy { it }
+                .eachCount()
+                .map { (date, count) ->
+                    ie.setu.domain.StatisticsPoint(date, count)
+                }
+                .sortedBy { it.date }
         }
     }
 

@@ -8,6 +8,8 @@ import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
 import java.nio.file.Files
 import java.nio.file.Paths
+import ie.setu.domain.db.LoginEvents
+import ie.setu.domain.db.DatabaseProvider
 
 class DbConfig {
 
@@ -52,11 +54,16 @@ class DbConfig {
                     user = pgUser,
                     password = pgPassword
                 )
+
             }
+            DatabaseProvider.database = dbConfig
 
             // Create tables if they don't already exist
-            transaction {
-                SchemaUtils.create(Users, Activities)
+            transaction(dbConfig) {
+                SchemaUtils.create(Users, Activities, LoginEvents)
+
+                exec("SELECT COUNT(*) FROM login_events")
+                logger.info { "LOGIN_EVENTS table verified successfully." }
 
                 exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS calories_target INT DEFAULT 2000")
 

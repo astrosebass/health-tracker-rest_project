@@ -19,6 +19,7 @@ class ServerConfig {
             config.registerPlugin(
                 JavalinVuePlugin { vue ->
                     vue.vueInstanceNameInJs = "app"
+                    vue.optimizeDependencies = false
                 }
             )
             config.staticFiles.add("/META-INF/resources")
@@ -66,6 +67,12 @@ class ServerConfig {
         config.routes.get("/users/{user-id}/activities", VueComponent("<user-activity-overview></user-activity-overview>"))
         config.routes.get("/activities", VueComponent("<activity-overview></activity-overview>"))
         config.routes.get("/register", VueComponent("<register-page></register-page>"))
+
+        config.routes.get("/api/statistics/users", HealthTrackerController::getUserStatistics)
+        config.routes.get("/api/statistics/activities", HealthTrackerController::getActivityStatistics)
+        config.routes.get("/api/statistics/logins", HealthTrackerController::getLoginStatistics)
+        config.routes.get("/api/statistics/totals", HealthTrackerController::getStatisticsTotals)
+        config.routes.get("/statistics", VueComponent("<statistics-overview></statistics-overview>"))
 
     }
     private fun getRemoteAssignedPort(): Int {

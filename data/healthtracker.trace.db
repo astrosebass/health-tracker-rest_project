@@ -1,0 +1,135 @@
+2026-12-26 20:44:50.015369Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:44:50.054651Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:44:50.084599Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:51:49.166568Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:51:49.211130Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:51:49.238720Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:54:16.981037Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:54:17.010354Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:54:17.033733Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:55.582512Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:55.746522Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:55.779635Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:58.961522Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:58.992829Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:55:59.019214Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:58:10.068611Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:58:10.101867Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 20:58:10.133108Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 21:00:23.793727Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 21:00:23.831434Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 21:00:23.859959Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+INSERT INTO LOGIN_EVENTS (USER_ID, LOGGED_AT) VALUES (?, ?) [42102-232]
+2026-12-26 21:08:16.811939Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:16.823367Z jdbc[8]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:16.832374Z jdbc[10]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:29.099101Z jdbc[4]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:29.104107Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:29.107108Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:35.061829Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:35.067973Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:35.069981Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:38.354250Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:38.358481Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:38.360481Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:50.419123Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:50.424182Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:50.426177Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:53.719760Z jdbc[5]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:53.723764Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:08:53.726284Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:02.556935Z jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:02.565459Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:02.567457Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:05.747559Z jdbc[4]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:05.752571Z jdbc[6]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
+2026-12-26 21:10:05.753560Z jdbc[7]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "LOGIN_EVENTS" not found; SQL statement:
+SELECT LOGIN_EVENTS.LOGGED_AT FROM LOGIN_EVENTS [42102-232]
