@@ -13,12 +13,14 @@ import org.joda.time.DateTime
 import ie.setu.domain.RegisterRequest
 import ie.setu.domain.Role
 import ie.setu.utils.PasswordUtils
+import ie.setu.domain.repository.LoginEventDAO
 
 
 object HealthTrackerController {
 
     val userDao = UserDAO()
     val activityDAO = ActivityDAO()
+    val loginEventDAO = LoginEventDAO()
 
     fun getAllUsers(ctx: Context) {
         val users = userDao.getAll()
@@ -153,6 +155,58 @@ object HealthTrackerController {
             ctx.status(404)
         }
         ctx.json(activities)
+    }
+
+
+    private fun getStatisticsPeriod(ctx: Context): String {
+        val period = ctx.queryParam("period")?.lowercase() ?: "daily"
+
+        if (period !in listOf("daily", "weekly", "monthly")) {
+            throw IllegalArgumentException("Invalid statistics period")
+        }
+
+        return period
+    }
+
+    fun getUserStatistics(ctx: Context) {
+        if (!isAdmin(ctx)) {
+            ctx.status(403).json(mapOf("message" to "Administrator access required"))
+            return
+        }
+
+        ctx.json(userDao.getUsersCreatedByDate(getStatisticsPeriod(ctx)))
+    }
+
+    fun getActivityStatistics(ctx: Context) {
+        if (!isAdmin(ctx)) {
+            ctx.status(403).json(mapOf("message" to "Administrator access required"))
+            return
+        }
+
+        ctx.json(activityDAO.getActivitiesCreatedByDate(getStatisticsPeriod(ctx)))
+    }
+
+    fun getLoginStatistics(ctx: Context) {
+        if (!isAdmin(ctx)) {
+            ctx.status(403).json(mapOf("message" to "Administrator access required"))
+            return
+        }
+
+        ctx.json(loginEventDAO.getLoginsByPeriod(getStatisticsPeriod(ctx)))
+    }
+
+    fun getStatisticsTotals(ctx: Context) {
+        if (!isAdmin(ctx)) {
+            ctx.status(403).json(mapOf("message" to "Administrator access required"))
+            return
+        }
+
+        ctx.json(
+            mapOf(
+                "totalUsers" to userDao.getAll().size,
+                "totalActivities" to activityDAO.getAll().size
+            )
+        )
     }
 
     fun getActivitiesByUserId(ctx: Context) {
@@ -308,8 +362,10 @@ object HealthTrackerController {
             return
         }
 
+        loginEventDAO.save(user.id)
         ctx.sessionAttribute("userId", user.id)
         ctx.sessionAttribute("userRole", user.role.name)
+
 
         val redirectUrl = when (user.role) {
             Role.ADMINISTRATOR -> "/admin"

@@ -20,6 +20,11 @@
               <li class="nav-item">
                 <a class="nav-link" href="/activities">Activities</a>
               </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/statistics">Statistics</a>
+              </li>
+
             </template>
 
           </ul>
